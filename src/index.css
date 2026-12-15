@@ -1,0 +1,513 @@
+@import "tailwindcss";
+
+:root {
+  --bg-canvas: #dcebf4;
+  --bg-surface: #fffdf7;
+  --bg-stone: #e8e2d2;
+  --bg-oak-dark: #281f18;
+  --border-block: #1c1915;
+  --text-main: #181512;
+  --text-muted: #4b453b;
+  --emerald: #269c3f;
+  --emerald-dark: #186b2a;
+  --emerald-light: #5be074;
+  --diamond: #0b84b8;
+  --diamond-dark: #07597d;
+  --diamond-light: #4cd0ff;
+  --gold: #cf7f00;
+  --gold-light: #ffd046;
+  --gold-dark: #8c5200;
+  --redstone: #cf2e27;
+  --redstone-dark: #8a1914;
+  --redstone-light: #f7655e;
+  --dirt: #734d2c;
+  --grass: #4ba835;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  background-color: #6bb9eb;
+  color: var(--text-main);
+  font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: clip;
+}
+
+.font-pixel {
+  font-family: 'Silkscreen', monospace;
+  letter-spacing: -0.02em;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* High-Contrast Minecraft 3D Bevel Block Panels */
+.mc-panel {
+  background-color: var(--bg-surface);
+  border: 3px solid var(--border-block);
+  box-shadow:
+    inset 3px 3px 0 0 #ffffff,
+    inset -3px -3px 0 0 #d4cbb5,
+    0 6px 0 0 rgba(28, 25, 21, 0.24);
+}
+
+.mc-panel-dark {
+  background-color: var(--bg-oak-dark);
+  color: #ffffff;
+  border: 4px solid #120e0a;
+  box-shadow:
+    inset 3px 3px 0 0 #47382b,
+    inset -3px -3px 0 0 #18120d,
+    0 8px 0 0 rgba(0, 0, 0, 0.45);
+}
+
+.mc-panel-stone {
+  background-color: #dfd8c5;
+  border: 3px solid var(--border-block);
+  box-shadow:
+    inset 3px 3px 0 0 #f7f3e8,
+    inset -3px -3px 0 0 #b5ab94,
+    0 5px 0 0 rgba(28, 25, 21, 0.22);
+}
+
+.mc-panel-oak {
+  background-color: #f0d7a7;
+  border: 3px solid #2b1d0f;
+  box-shadow:
+    inset 3px 3px 0 0 #fff0ce,
+    inset -3px -3px 0 0 #c9a462,
+    0 5px 0 0 rgba(43, 29, 15, 0.24);
+}
+
+.mc-slot {
+  background-color: #e4decb;
+  border: 2px solid var(--border-block);
+  box-shadow:
+    inset 3px 3px 0 0 #bfb69f,
+    inset -2px -2px 0 0 #fbf9f2;
+}
+
+/* Tactile High-Contrast Minecraft 3D Buttons */
+.mc-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  border: 3px solid var(--border-block);
+  font-weight: 800;
+  cursor: pointer;
+  user-select: none;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 90ms cubic-bezier(0.16, 1, 0.3, 1), filter 90ms ease, box-shadow 90ms ease;
+}
+
+.mc-btn:focus-visible {
+  outline: 3px solid var(--diamond-light);
+  outline-offset: 2px;
+}
+
+/* Neutral default cursor on disabled buttons (no red prohibition circle!) */
+.mc-btn:disabled {
+  opacity: 0.62;
+  cursor: default;
+  transform: none;
+}
+
+/* Keep answered quiz choice vivid & crisp with neutral cursor */
+.mc-btn.mc-answer-highlight:disabled {
+  opacity: 1;
+  cursor: default;
+}
+
+.mc-btn.mc-answer-dim:disabled {
+  opacity: 0.58;
+  cursor: default;
+}
+
+.mc-btn:not(:disabled):hover {
+  transform: translateY(-1px);
+  filter: brightness(1.06);
+}
+
+.mc-btn:not(:disabled):active {
+  transform: translateY(2px);
+  filter: brightness(0.94);
+}
+
+/* Tactile Press-and-Hold Feedback for Clickable 3D Block Cards & Map Tiles */
+.mc-card-pressable {
+  cursor: pointer;
+  user-select: none;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    transform 90ms cubic-bezier(0.16, 1, 0.3, 1),
+    filter 90ms ease,
+    box-shadow 90ms ease,
+    border-color 120ms ease,
+    background-color 120ms ease;
+}
+
+.mc-card-pressable:not(:disabled):active {
+  transform: translateY(3px) scale(0.985) !important;
+  filter: brightness(0.92);
+  box-shadow:
+    inset 2px 2px 0 0 rgba(0, 0, 0, 0.16),
+    0 1px 0 0 rgba(18, 14, 10, 0.35) !important;
+}
+
+/* Tactile Press-and-Hold Feedback for Compact Menu Rows, Tabs & Filter Chips */
+.mc-pressable {
+  cursor: pointer;
+  user-select: none;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    transform 85ms cubic-bezier(0.16, 1, 0.3, 1),
+    filter 85ms ease,
+    background-color 120ms ease,
+    border-color 120ms ease;
+}
+
+.mc-pressable:not(:disabled):active {
+  transform: translateY(2px) scale(0.98);
+  filter: brightness(0.9);
+}
+
+.mc-btn-primary {
+  background-color: var(--emerald);
+  color: #ffffff;
+  box-shadow:
+    inset 3px 3px 0 0 var(--emerald-light),
+    inset -3px -3px 0 0 var(--emerald-dark),
+    0 4px 0 0 #14110d;
+}
+
+.mc-btn-stone {
+  background-color: #ece6d7;
+  color: var(--text-main);
+  box-shadow:
+    inset 3px 3px 0 0 #ffffff,
+    inset -3px -3px 0 0 #b8ae96,
+    0 4px 0 0 rgba(28, 25, 21, 0.28);
+}
+
+.mc-btn-diamond {
+  background-color: var(--diamond);
+  color: #ffffff;
+  box-shadow:
+    inset 3px 3px 0 0 var(--diamond-light),
+    inset -3px -3px 0 0 var(--diamond-dark),
+    0 4px 0 0 #14110d;
+}
+
+.mc-btn-gold {
+  background-color: var(--gold);
+  color: #ffffff;
+  box-shadow:
+    inset 3px 3px 0 0 var(--gold-light),
+    inset -3px -3px 0 0 var(--gold-dark),
+    0 4px 0 0 #14110d;
+}
+
+.mc-btn-danger {
+  background-color: var(--redstone);
+  color: #ffffff;
+  box-shadow:
+    inset 3px 3px 0 0 var(--redstone-light),
+    inset -3px -3px 0 0 var(--redstone-dark),
+    0 4px 0 0 #14110d;
+}
+
+/* Rich Minecraft Grass-to-Dirt Block Strip */
+.mc-grass-bar {
+  height: 14px;
+  border-bottom: 3px solid #1c1915;
+  background-image: linear-gradient(
+    to bottom,
+    #63cc47 0px,
+    #4ba835 5px,
+    #357d24 8px,
+    #78502e 8px,
+    #5c3a1e 14px
+  );
+}
+
+/* Transparent Voxel Grid Overlay layered cleanly above ScenicBackdrop */
+.mc-world-bg {
+  background-color: transparent;
+  position: relative;
+}
+
+.mc-world-bg::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+  background-image:
+    linear-gradient(to right, rgba(28, 25, 21, 0.025) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(28, 25, 21, 0.025) 1px, transparent 1px);
+  background-size: 32px 32px;
+}
+
+/* Modern Glassmorphic Minecraft Navigation Bar */
+.mc-header-modern {
+  background: linear-gradient(180deg, rgba(28, 22, 17, 0.94) 0%, rgba(20, 16, 12, 0.92) 100%);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-bottom: 3px solid #120e0a;
+  box-shadow: 0 6px 24px rgba(14, 11, 8, 0.28);
+}
+
+/* Input field Minecraft inset style */
+.mc-input {
+  background-color: #ffffff;
+  border: 3px solid var(--border-block);
+  box-shadow: inset 3px 3px 0 0 #d9d1be;
+  color: var(--text-main);
+  transition: border-color 140ms ease;
+}
+
+.mc-input:focus {
+  outline: none;
+  border-color: var(--diamond);
+  box-shadow: inset 3px 3px 0 0 #cdebf7, 0 0 0 3px rgba(11, 132, 184, 0.22);
+}
+
+/* === SCENIC BACKDROP COMPOSITOR ANIMATIONS === */
+@keyframes mcScenicPan {
+  0%, 100% {
+    transform: translate3d(-1.5%, 0, 0) scale(1.03);
+  }
+  50% {
+    transform: translate3d(1.5%, -0.8%, 0) scale(1.06);
+  }
+}
+
+@keyframes mcCloudDrift {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+@keyframes mcWaterWave {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+@keyframes mcSunBreath {
+  0%, 100% {
+    transform: scale(1);
+    opacity: 0.94;
+  }
+  50% {
+    transform: scale(1.04);
+    opacity: 1;
+  }
+}
+
+@keyframes mcSunShimmer {
+  0%, 100% {
+    transform: scaleX(0.92);
+    opacity: 0.72;
+  }
+  50% {
+    transform: scaleX(1.08);
+    opacity: 1;
+  }
+}
+
+@keyframes mcMoteFloat {
+  0%, 100% {
+    transform: translate3d(0, 0, 0);
+    opacity: 0.35;
+  }
+  50% {
+    transform: translate3d(10px, -16px, 0);
+    opacity: 0.85;
+  }
+}
+
+.mc-scenic-pan {
+  animation: mcScenicPan 38s ease-in-out infinite;
+  will-change: transform;
+}
+
+.mc-cloud-drift-slow {
+  animation: mcCloudDrift 78s linear infinite;
+  will-change: transform;
+}
+
+.mc-cloud-drift-fast {
+  animation: mcCloudDrift 52s linear infinite;
+  will-change: transform;
+}
+
+.mc-water-wave-a {
+  animation: mcWaterWave 28s linear infinite;
+  will-change: transform;
+}
+
+.mc-water-wave-b {
+  animation: mcWaterWave 19s linear infinite reverse;
+  will-change: transform;
+}
+
+.mc-sun-glow {
+  animation: mcSunBreath 9s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+.mc-sun-shimmer {
+  animation: mcSunShimmer 6s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+.mc-mote-float {
+  animation: mcMoteFloat 7s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+.mc-mote-float-delayed {
+  animation: mcMoteFloat 9s ease-in-out 2.5s infinite;
+  will-change: transform, opacity;
+}
+
+/* === QUIZ ENTERTAINMENT EFFECTS === */
+@keyframes mcShake {
+  0%, 100% { transform: translateX(0); }
+  18% { transform: translateX(-9px); }
+  36% { transform: translateX(8px); }
+  54% { transform: translateX(-6px); }
+  72% { transform: translateX(5px); }
+  88% { transform: translateX(-2px); }
+}
+
+@keyframes mcCorrectPop {
+  0% { transform: scale(1); }
+  35% { transform: scale(1.018); }
+  100% { transform: scale(1); }
+}
+
+@keyframes mcIntroFade {
+  0% { opacity: 0; }
+  14% { opacity: 1; }
+  84% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+@keyframes mcIntroPop {
+  0% { opacity: 0; transform: scale(0.84) translateY(18px); }
+  22% { opacity: 1; transform: scale(1.03) translateY(0); }
+  34% { transform: scale(1) translateY(0); }
+  100% { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+@keyframes mcConfettiFly {
+  0% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(0.4) rotate(0deg);
+  }
+  25% {
+    opacity: 1;
+    transform: translate(calc(var(--tx) * 0.65), calc(var(--ty) * 0.85)) scale(1.15) rotate(var(--rot));
+  }
+  100% {
+    opacity: 0;
+    transform: translate(var(--tx), calc(var(--ty) + 60px)) scale(0.6) rotate(calc(var(--rot) * 2));
+  }
+}
+
+@keyframes mcFloatBanner {
+  0% {
+    opacity: 0;
+    transform: translateY(16px) scale(0.82);
+  }
+  18% {
+    opacity: 1;
+    transform: translateY(-6px) scale(1.04);
+  }
+  75% {
+    opacity: 1;
+    transform: translateY(-18px) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-34px) scale(0.95);
+  }
+}
+
+.mc-shake-wrong {
+  animation: mcShake 0.42s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+}
+
+.mc-pop-correct {
+  animation: mcCorrectPop 0.32s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.mc-intro-fade {
+  animation: mcIntroFade 1.4s ease-out forwards;
+}
+
+.mc-intro-pop {
+  animation: mcIntroPop 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.mc-confetti-block {
+  animation: mcConfettiFly 0.95s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes starPopIn {
+  0% {
+    opacity: 0;
+    transform: scale(0.76) translateY(14px);
+  }
+  65% {
+    opacity: 1;
+    transform: scale(1.04) translateY(-2px);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+.mc-float-banner {
+  animation: mcFloatBanner 1.15s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mc-shake-wrong,
+  .mc-pop-correct,
+  .mc-intro-fade,
+  .mc-intro-pop,
+  .mc-confetti-block,
+  .mc-float-banner,
+  .mc-scenic-pan,
+  .mc-cloud-drift-slow,
+  .mc-cloud-drift-fast,
+  .mc-water-wave-a,
+  .mc-water-wave-b,
+  .mc-sun-glow,
+  .mc-sun-shimmer,
+  .mc-mote-float,
+  .mc-mote-float-delayed {
+    animation: none;
+  }
+}

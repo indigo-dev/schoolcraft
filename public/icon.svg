@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <defs>
+    <radialGradient id="bg" cx="42%" cy="34%" r="72%">
+      <stop offset="0%" stop-color="#0f5c47" />
+      <stop offset="58%" stop-color="#132e27" />
+      <stop offset="100%" stop-color="#161414" />
+    </radialGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#fff08a" />
+      <stop offset="48%" stop-color="#f7b924" />
+      <stop offset="100%" stop-color="#c47506" />
+    </linearGradient>
+    <linearGradient id="emerald" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#7efca0" />
+      <stop offset="50%" stop-color="#19d458" />
+      <stop offset="100%" stop-color="#0b8233" />
+    </linearGradient>
+  </defs>
+  <rect width="128" height="128" rx="22" fill="url(#bg)" />
+  <!-- Golden Sparkles -->
+  <path d="M28 28 L30 22 L32 28 L38 30 L32 32 L30 38 L28 32 L22 30 Z" fill="#ffe570" />
+  <path d="M98 24 L100 19 L102 24 L107 26 L102 28 L100 33 L98 28 L93 26 Z" fill="#ffe570" />
+  <rect x="24" y="66" width="5" height="5" fill="#ffd24c" />
+  <rect x="102" y="70" width="5" height="5" fill="#ffd24c" />
+  <!-- Trophy Handles -->
+  <path d="M26 36 H42 V44 H34 V56 H42 V64 H30 V58 H26 Z" fill="url(#gold)" stroke="#24170a" stroke-width="3" stroke-linejoin="miter" />
+  <path d="M102 36 H86 V44 H94 V56 H86 V64 H98 V58 H102 Z" fill="url(#gold)" stroke="#24170a" stroke-width="3" stroke-linejoin="miter" />
+  <!-- Trophy Cup Body -->
+  <rect x="38" y="28" width="52" height="44" fill="url(#gold)" stroke="#24170a" stroke-width="3.5" />
+  <rect x="44" y="32" width="40" height="8" fill="#ffe875" opacity="0.6" />
+  <!-- Glowing Emerald Inlay -->
+  <polygon points="64,37 74,44 74,58 64,65 54,58 54,44" fill="url(#emerald)" stroke="#113d1f" stroke-width="2.5" />
+  <polygon points="64,41 69,45 69,54 64,58 59,54 59,45" fill="#9cffb8" opacity="0.55" />
+  <!-- Trophy Stem -->
+  <rect x="56" y="72" width="16" height="14" fill="url(#gold)" stroke="#24170a" stroke-width="3" />
+  <rect x="46" y="84" width="36" height="8" fill="url(#gold)" stroke="#24170a" stroke-width="3" />
+  <!-- Obsidian & Oak Pedestal -->
+  <rect x="34" y="92" width="60" height="18" fill="#2c262b" stroke="#141114" stroke-width="3" />
+  <rect x="44" y="96" width="40" height="10" fill="#8f5c34" stroke="#24170a" stroke-width="2" />
+</svg>

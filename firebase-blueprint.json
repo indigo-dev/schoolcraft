@@ -1,0 +1,365 @@
+{
+  "entities": {
+    "UserAccount": {
+      "title": "UserAccount",
+      "description": "Root account document for an authenticated Firebase user owning one or more kid learner profiles.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase Auth UID of the account owner."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when account record was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of the last account update."
+        }
+      },
+      "required": ["ownerId", "createdAt", "updatedAt"]
+    },
+    "LearnerProfile": {
+      "title": "LearnerProfile",
+      "description": "Private owner-isolated SchoolCraft learner profile containing active learning goals, grade progression, monsters, and Lernwörter lists (PIN-free).",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "profileId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "username": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 24,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "age": {
+          "type": "number",
+          "description": "Learner age between 5 and 99."
+        },
+        "grade": {
+          "type": "number",
+          "description": "German school grade level from 1 to 10."
+        },
+        "classLetter": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 1,
+          "pattern": "^[a-f]?$",
+          "description": "Optional lowercase class letter (a to f)."
+        },
+        "school": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 40,
+          "description": "Optional school selection ('Carl-Funke Schule', 'andere', or empty)."
+        },
+        "xp": {
+          "type": "number"
+        },
+        "emeralds": {
+          "type": "number"
+        },
+        "streakDays": {
+          "type": "number"
+        },
+        "lastActiveDate": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 20
+        },
+        "dailyTarget": {
+          "type": "number"
+        },
+        "completedToday": {
+          "type": "number"
+        },
+        "completedDate": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 20
+        },
+        "totalCorrect": {
+          "type": "number"
+        },
+        "totalAnswered": {
+          "type": "number"
+        },
+        "bestRoundStreak": {
+          "type": "number"
+        },
+        "enabledTopicIds": {
+          "type": "array",
+          "description": "Enabled learning goal topic identifiers (max 120)."
+        },
+        "achievementIds": {
+          "type": "array",
+          "description": "Unlocked achievement identifiers (max 30)."
+        },
+        "subjectStats": {
+          "type": "object",
+          "description": "Map of subjectId to correct/answered counts (max 20)."
+        },
+        "soundEnabled": {
+          "type": "boolean"
+        },
+        "currentCup": {
+          "type": "number",
+          "description": "Current Pokal league tier (1 to 9)."
+        },
+        "firstPlaceDays": {
+          "type": "number",
+          "description": "Days held in 1st place toward next Pokal promotion (0 to 3)."
+        },
+        "firstPlaceLastDate": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 20,
+          "description": "Last ISO date counted for 1st place streak."
+        },
+        "completedNodeIds": {
+          "type": "array",
+          "description": "Completed adventure map node IDs (max 600)."
+        },
+        "nodeStars": {
+          "type": "object",
+          "description": "Best star rating (1 to 3) earned per adventure map node ID (max 600)."
+        },
+        "defeatedSubjectIds": {
+          "type": "array",
+          "description": "Conquered subject IDs whose Final Boss was defeated (max 20)."
+        },
+        "assembledKeySubjects": {
+          "type": "array",
+          "description": "Subject IDs whose multi-piece puzzle key has been assembled to unlock the Endboss Gate (max 20)."
+        },
+        "timedWins": {
+          "type": "number",
+          "description": "Number of timed quiz wins."
+        },
+        "timerModeEnabled": {
+          "type": "boolean",
+          "description": "Whether the optional per-question time limit mode is active."
+        },
+        "avatarConfig": {
+          "type": "object",
+          "description": "Customizable 3D voxel avatar colors (skinTone, hairColor, shirtColor, pantsColor)."
+        },
+        "ownedItemIds": {
+          "type": "array",
+          "description": "Owned cosmetic item identifiers bought with free in-game emeralds (max 40)."
+        },
+        "equippedItems": {
+          "type": "object",
+          "description": "Currently equipped hat, weapon, cape, and armor item IDs."
+        },
+        "ownedPetIds": {
+          "type": "array",
+          "description": "Owned 3D battle monster identifiers (max 20)."
+        },
+        "activePetId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 32,
+          "description": "Active 3D battle monster."
+        },
+        "monsterEvolutions": {
+          "type": "object",
+          "description": "Evolution stage (1 to 3) per owned battle monster (max 20)."
+        },
+        "inventory": {
+          "type": "object",
+          "description": "Map of PowerUpId to owned consumable stack count."
+        },
+        "dailyChallengeDate": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 20
+        },
+        "dailyChallengeStats": {
+          "type": "object",
+          "description": "Daily challenge counters for the active ISO date."
+        },
+        "claimedChallengeIds": {
+          "type": "array",
+          "description": "Daily challenge IDs already claimed today (max 10)."
+        },
+        "gradeProgress": {
+          "type": "object",
+          "description": "Per-grade (1..10) character progression snapshots (max 12)."
+        },
+        "lernwoerterGroups": {
+          "type": "array",
+          "description": "Grades 1-4 Deutsch Lernwörter lists created over the school year (max 40)."
+        },
+        "lernwoerterStats": {
+          "type": "object",
+          "description": "Per-word mastery statistics for Deutsch Lernwörter (max 400)."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "profileId",
+        "username",
+        "displayName",
+        "age",
+        "xp",
+        "emeralds",
+        "streakDays",
+        "lastActiveDate",
+        "dailyTarget",
+        "completedToday",
+        "completedDate",
+        "totalCorrect",
+        "totalAnswered",
+        "bestRoundStreak",
+        "enabledTopicIds",
+        "achievementIds",
+        "subjectStats",
+        "soundEnabled",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "LeaderboardEntry": {
+      "title": "LeaderboardEntry",
+      "description": "Public, non-PII highscore record showing a learner's username, XP, level, emeralds, streak, current cup, and unlocked achievements.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "profileId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "username": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 24,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "xp": {
+          "type": "number"
+        },
+        "level": {
+          "type": "number"
+        },
+        "emeralds": {
+          "type": "number"
+        },
+        "streakDays": {
+          "type": "number"
+        },
+        "totalCorrect": {
+          "type": "number"
+        },
+        "achievementIds": {
+          "type": "array",
+          "description": "Unlocked achievement IDs displayed on the shared highscore (max 30)."
+        },
+        "currentCup": {
+          "type": "number",
+          "description": "Current Pokal league tier (1 to 9)."
+        },
+        "grade": {
+          "type": "number",
+          "description": "Optional school grade level (1 to 10)."
+        },
+        "classLetter": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 1,
+          "pattern": "^[a-f]?$",
+          "description": "Optional lowercase class letter (a to f)."
+        },
+        "school": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 40,
+          "description": "Optional school name ('Carl-Funke Schule', 'andere', or empty)."
+        },
+        "isPublic": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "profileId",
+        "username",
+        "xp",
+        "level",
+        "emeralds",
+        "streakDays",
+        "totalCorrect",
+        "achievementIds",
+        "isPublic",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserAccount" },
+      "description": "Root account document for an authenticated owner."
+    },
+    "/users/{userId}/profiles/{profileId}": {
+      "schema": { "$ref": "#/entities/LearnerProfile" },
+      "description": "Private learner profiles belonging strictly to userId."
+    },
+    "/leaderboard/{entryId}": {
+      "schema": { "$ref": "#/entities/LeaderboardEntry" },
+      "description": "Legacy public highscore collection kept protected during reset cleanup."
+    },
+    "/leaderboard_s2/{entryId}": {
+      "schema": { "$ref": "#/entities/LeaderboardEntry" },
+      "description": "Previous season public highscore collection kept protected during reset cleanup."
+    },
+    "/leaderboard_s3/{entryId}": {
+      "schema": { "$ref": "#/entities/LeaderboardEntry" },
+      "description": "Active fresh-season shared public highscore collection containing non-PII XP and achievement data."
+    }
+  }
+}

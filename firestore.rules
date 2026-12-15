@@ -1,0 +1,298 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- Compact Primitive Helpers (Engineered far below Firestore's 1,000-expression limit) ---
+    function isValidId(id) {
+      return id is string && id.matches('^[a-zA-Z0-9_\\-]{1,128}$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isVerifiedUser() {
+      return request.auth != null && request.auth.token.email_verified == true;
+    }
+
+    // Supports both verified Google accounts AND anonymous Firebase Auth learners (e.g. school iPads)
+    function isAuthenticatedLearner() {
+      return request.auth != null
+        && (
+          request.auth.token.email_verified == true
+          || request.auth.token.firebase.sign_in_provider == 'anonymous'
+        );
+    }
+
+    function isOwner(userId) {
+      return request.auth != null && request.auth.uid == userId;
+    }
+
+    function isAdmin() {
+      return isVerifiedUser() && request.auth.token.email == 'dj.lenz@gmail.com';
+    }
+
+    function isBoundedStrList(val, maxLen) {
+      return val is list && val.size() <= maxLen && (val.size() == 0 || val[0] is string);
+    }
+
+    function isBoundedMap(val, maxLen) {
+      return val is map && val.size() <= maxLen;
+    }
+
+    // --- Validation Blueprints ---
+    function isValidUserAccount(data) {
+      return data.keys().hasOnly(['ownerId', 'createdAt', 'updatedAt'])
+        && data.ownerId == request.auth.uid
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidLearnerProfile(data) {
+      return data.keys().hasOnly([
+          'ownerId', 'profileId', 'username', 'displayName', 'age', 'grade',
+          'classLetter', 'school',
+          'xp', 'emeralds', 'streakDays',
+          'lastActiveDate', 'dailyTarget', 'completedToday', 'completedDate',
+          'totalCorrect', 'totalAnswered', 'bestRoundStreak',
+          'enabledTopicIds', 'achievementIds', 'subjectStats',
+          'soundEnabled', 'currentCup', 'firstPlaceDays', 'firstPlaceLastDate',
+          'completedNodeIds', 'nodeStars', 'defeatedSubjectIds', 'assembledKeySubjects', 'timedWins', 'timerModeEnabled',
+          'avatarConfig', 'ownedItemIds', 'equippedItems', 'ownedPetIds', 'activePetId',
+          'monsterEvolutions', 'inventory', 'dailyChallengeDate', 'dailyChallengeStats',
+          'claimedChallengeIds', 'gradeProgress', 'lernwoerterGroups', 'lernwoerterStats',
+          'createdAt', 'updatedAt'
+        ])
+        && data.ownerId == request.auth.uid
+        && data.profileId is string && data.profileId.matches('^[a-zA-Z0-9_\\-]{1,64}$')
+        && data.username is string && data.username.matches('^[a-zA-Z0-9_\\-]{3,24}$')
+        && data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 40
+        && data.age is number && data.age >= 5 && data.age <= 99
+        && data.xp is number && data.xp >= 0 && data.xp <= 10000000
+        && data.emeralds is number && data.emeralds >= 0 && data.emeralds <= 10000000
+        && data.streakDays is number && data.streakDays >= 0
+        && data.dailyTarget is number && data.dailyTarget >= 1 && data.dailyTarget <= 100
+        && data.completedToday is number && data.completedToday >= 0
+        && data.totalCorrect is number && data.totalAnswered is number
+        && data.totalCorrect >= 0 && data.totalCorrect <= data.totalAnswered
+        && data.bestRoundStreak is number && data.bestRoundStreak >= 0
+        && data.lastActiveDate is string && data.lastActiveDate.size() <= 20
+        && data.completedDate is string && data.completedDate.size() <= 20
+        && data.soundEnabled is bool
+        && isBoundedStrList(data.enabledTopicIds, 120)
+        && isBoundedStrList(data.achievementIds, 30)
+        && isBoundedMap(data.subjectStats, 20)
+        && (!('grade' in data) || (data.grade is number && data.grade >= 1 && data.grade <= 10))
+        && (!('classLetter' in data) || (data.classLetter is string && data.classLetter.matches('^[a-f]?$')))
+        && (!('school' in data) || (data.school is string && data.school.size() <= 40 && data.school in ['Carl-Funke Schule', 'andere', '']))
+        && (!('completedNodeIds' in data) || isBoundedStrList(data.completedNodeIds, 600))
+        && (!('nodeStars' in data) || isBoundedMap(data.nodeStars, 600))
+        && (!('ownedItemIds' in data) || isBoundedStrList(data.ownedItemIds, 40))
+        && (!('ownedPetIds' in data) || isBoundedStrList(data.ownedPetIds, 20))
+        && (!('monsterEvolutions' in data) || isBoundedMap(data.monsterEvolutions, 20))
+        && (!('inventory' in data) || isBoundedMap(data.inventory, 12))
+        && (!('gradeProgress' in data) || isBoundedMap(data.gradeProgress, 12))
+        && (!('lernwoerterGroups' in data) || (data.lernwoerterGroups is list && data.lernwoerterGroups.size() <= 40))
+        && (!('lernwoerterStats' in data) || isBoundedMap(data.lernwoerterStats, 400))
+        && (!('avatarConfig' in data) || (data.avatarConfig is map && data.avatarConfig.size() == 4))
+        && (!('equippedItems' in data) || (data.equippedItems is map && data.equippedItems.size() == 4))
+        && (!('dailyChallengeStats' in data) || (data.dailyChallengeStats is map && data.dailyChallengeStats.size() == 5))
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidLeaderboardEntry(data) {
+      return data.keys().hasOnly([
+          'ownerId', 'profileId', 'username', 'xp', 'level',
+          'emeralds', 'streakDays', 'totalCorrect', 'achievementIds',
+          'currentCup', 'grade', 'classLetter', 'school', 'isPublic',
+          'createdAt', 'updatedAt'
+        ])
+        && data.ownerId is string && data.ownerId.matches('^[a-zA-Z0-9_\\-]{1,128}$')
+        && data.profileId is string && data.profileId.matches('^[a-zA-Z0-9_\\-]{1,64}$')
+        && data.username is string && data.username.matches('^[a-zA-Z0-9_\\-]{3,24}$')
+        && data.xp is number && data.xp >= 0 && data.xp <= 10000000
+        && data.level is number && data.level >= 1 && data.level <= 99
+        && data.emeralds is number && data.emeralds >= 0 && data.emeralds <= 10000000
+        && data.streakDays is number && data.streakDays >= 0 && data.streakDays <= 3650
+        && data.totalCorrect is number && data.totalCorrect >= 0 && data.totalCorrect <= 1000000
+        && isBoundedStrList(data.achievementIds, 30)
+        && (!('currentCup' in data) || (data.currentCup is number && data.currentCup >= 1 && data.currentCup <= 9))
+        && (!('grade' in data) || (data.grade is number && data.grade >= 1 && data.grade <= 10))
+        && (!('classLetter' in data) || (data.classLetter is string && data.classLetter.matches('^[a-f]?$')))
+        && (!('school' in data) || (data.school is string && data.school.size() <= 40 && data.school in ['Carl-Funke Schule', 'andere', '']))
+        && data.isPublic == true
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    // --- /users/{userId} ---
+    match /users/{userId} {
+      allow get: if isAuthenticatedLearner() && isValidId(userId) && isOwner(userId);
+      allow list: if false;
+
+      allow create: if isAuthenticatedLearner()
+        && isValidId(userId)
+        && isOwner(userId)
+        && isValidUserAccount(incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isAuthenticatedLearner()
+        && isValidId(userId)
+        && isOwner(userId)
+        && isValidUserAccount(incoming())
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['updatedAt']);
+
+      allow delete: if false;
+
+      // --- /users/{userId}/profiles/{profileId} (Private Owner-Isolated) ---
+      match /profiles/{profileId} {
+        allow get: if isAuthenticatedLearner()
+          && isValidId(userId)
+          && isValidId(profileId)
+          && isOwner(userId)
+          && (resource == null || existing().ownerId == request.auth.uid)
+          && exists(/databases/$(database)/documents/users/$(userId))
+          && get(/databases/$(database)/documents/users/$(userId)).data.ownerId == request.auth.uid;
+
+        allow list: if isAuthenticatedLearner()
+          && isValidId(userId)
+          && isOwner(userId)
+          && existing().ownerId == request.auth.uid
+          && exists(/databases/$(database)/documents/users/$(userId))
+          && get(/databases/$(database)/documents/users/$(userId)).data.ownerId == request.auth.uid;
+
+        allow create: if isAuthenticatedLearner()
+          && isValidId(userId)
+          && isValidId(profileId)
+          && isOwner(userId)
+          && isValidLearnerProfile(incoming())
+          && incoming().profileId == profileId
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && exists(/databases/$(database)/documents/users/$(userId))
+          && get(/databases/$(database)/documents/users/$(userId)).data.ownerId == request.auth.uid;
+
+        allow update: if isAuthenticatedLearner()
+          && isValidId(userId)
+          && isValidId(profileId)
+          && isOwner(userId)
+          && isValidLearnerProfile(incoming())
+          && incoming().ownerId == existing().ownerId
+          && incoming().profileId == existing().profileId
+          && incoming().username == existing().username
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && !incoming().diff(existing()).affectedKeys().hasAny(['ownerId', 'profileId', 'username', 'createdAt'])
+          && exists(/databases/$(database)/documents/users/$(userId))
+          && get(/databases/$(database)/documents/users/$(userId)).data.ownerId == request.auth.uid;
+
+        allow delete: if isAuthenticatedLearner()
+          && isValidId(userId)
+          && isValidId(profileId)
+          && isOwner(userId)
+          && (resource == null || existing().ownerId == request.auth.uid)
+          && exists(/databases/$(database)/documents/users/$(userId))
+          && get(/databases/$(database)/documents/users/$(userId)).data.ownerId == request.auth.uid;
+      }
+    }
+
+    // --- /leaderboard/{entryId} (Deprecated Legacy Highscore — Verified Admin/Owner Cleanup Only, Writes Locked) ---
+    match /leaderboard/{entryId} {
+      allow get: if isVerifiedUser()
+        && isValidId(entryId)
+        && (resource == null || existing().ownerId == request.auth.uid || isAdmin());
+
+      allow list: if isVerifiedUser()
+        && (existing().ownerId == request.auth.uid || isAdmin());
+
+      allow create: if false;
+      allow update: if false;
+
+      allow delete: if isVerifiedUser()
+        && isValidId(entryId)
+        && (existing().ownerId == request.auth.uid || isAdmin());
+    }
+
+    // --- /leaderboard_s2/{entryId} (Deprecated Previous Season — Verified Admin/Owner Cleanup Only, Writes Locked) ---
+    match /leaderboard_s2/{entryId} {
+      allow get: if isVerifiedUser()
+        && isValidId(entryId)
+        && (resource == null || existing().ownerId == request.auth.uid || isAdmin());
+
+      allow list: if isVerifiedUser()
+        && (existing().ownerId == request.auth.uid || isAdmin());
+
+      allow create: if false;
+      allow update: if false;
+
+      allow delete: if isVerifiedUser()
+        && isValidId(entryId)
+        && (existing().ownerId == request.auth.uid || isAdmin());
+    }
+
+    // --- /leaderboard_s3/{entryId} (Active Shared Non-PII Highscore for Verified Google & Anonymous School iPads) ---
+    match /leaderboard_s3/{entryId} {
+      allow get: if isAuthenticatedLearner()
+        && isValidId(entryId)
+        && (resource == null || existing().isPublic == true);
+
+      allow list: if isAuthenticatedLearner()
+        && existing().isPublic == true;
+
+      allow create: if isAuthenticatedLearner()
+        && isValidId(entryId)
+        && isValidLeaderboardEntry(incoming())
+        && incoming().ownerId == request.auth.uid
+        && entryId == request.auth.uid + '_' + incoming().profileId
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && exists(/databases/$(database)/documents/users/$(request.auth.uid)/profiles/$(incoming().profileId))
+        && get(/databases/$(database)/documents/users/$(request.auth.uid)/profiles/$(incoming().profileId)).data.ownerId == request.auth.uid
+        && get(/databases/$(database)/documents/users/$(request.auth.uid)/profiles/$(incoming().profileId)).data.username == incoming().username;
+
+      allow update: if isAuthenticatedLearner()
+        && isValidId(entryId)
+        && isValidLeaderboardEntry(incoming())
+        && incoming().ownerId == existing().ownerId
+        && incoming().profileId == existing().profileId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          (
+            existing().ownerId == request.auth.uid
+            && incoming().diff(existing()).affectedKeys().hasOnly([
+              'username', 'xp', 'level', 'emeralds', 'streakDays',
+              'totalCorrect', 'achievementIds', 'currentCup',
+              'grade', 'classLetter', 'school', 'updatedAt'
+            ])
+            && exists(/databases/$(database)/documents/users/$(request.auth.uid)/profiles/$(incoming().profileId))
+            && get(/databases/$(database)/documents/users/$(request.auth.uid)/profiles/$(incoming().profileId)).data.ownerId == request.auth.uid
+            && get(/databases/$(database)/documents/users/$(request.auth.uid)/profiles/$(incoming().profileId)).data.username == incoming().username
+          )
+          || (
+            isAdmin()
+            && !('school' in existing())
+            && incoming().school == 'Carl-Funke Schule'
+            && incoming().diff(existing()).affectedKeys().hasOnly(['school', 'updatedAt'])
+          )
+        );
+
+      allow delete: if isAuthenticatedLearner()
+        && isValidId(entryId)
+        && (existing().ownerId == request.auth.uid || isAdmin());
+    }
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "name": "WuschelBlock",
+  "description": "Minecraft-Lern-App für die 4. Klasse Grundschule mit dem animierten Minecraft-Hund Wuschel, persönlichen Lernzielen, Quiz-Übungen und Highscore.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
